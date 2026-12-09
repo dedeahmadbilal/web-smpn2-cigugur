@@ -10,7 +10,7 @@ export const POST: APIRoute = async ({ request, locals, cookies, redirect }) => 
     return redirect('/admin/login');
   }
 
-  const adminPass = locals.runtime.env.ADMIN_PASSWORD || 'Netwocig2026!';
+  const adminPass = locals.runtime.env.ADMIN_PASSWORD || '01062004smp2!';
 
   if (password === adminPass) {
     cookies.set('smp_admin_session', 'authenticated_token_valid', {
