@@ -27,7 +27,7 @@ export const GET: APIRoute = async ({ url, locals, cookies }) => {
     accessKeyId: env.B2_KEY_ID,
     secretAccessKey: env.B2_APP_KEY,
     service: 's3',
-    region: 'us-west-004', // Sesuaikan dengan kode region di endpoint B2 Anda
+    region: 'eu-central-003', // Sesuaikan dengan kode region di endpoint B2 Anda
   });
 
   const fileUrl = `${env.B2_ENDPOINT}/${env.B2_BUCKET_NAME}/${key}`;
