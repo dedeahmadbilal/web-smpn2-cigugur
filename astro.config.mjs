@@ -7,7 +7,8 @@ export default defineConfig({
   adapter: cloudflare({
     platformProxy: {
       enabled: true
-    }
+    },
+    sessionKVBindingName: undefined
   }),
   integrations: [tailwind()]
 });
