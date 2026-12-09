@@ -14,10 +14,10 @@ const { title } = Astro.props;
   </head>
   <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-cyan-500 selection:text-slate-950">
     <!-- Navbar -->
-    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
       <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
         <a href="/" class="flex items-center gap-3">
-          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 font-extrabold text-slate-950 shadow-lg shadow-cyan-500/20">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 font-extrabold text-slate-950 shadow-lg shadow-cyan-500/20">
             N2C
           </div>
           <div>
@@ -30,19 +30,57 @@ const { title } = Astro.props;
           </div>
         </a>
 
-                <nav class="hidden gap-7 text-sm font-medium text-slate-300 md:flex">
+        <!-- Navigasi Desktop -->
+        <nav class="hidden gap-7 text-sm font-medium text-slate-300 md:flex">
           <a href="/#profil" class="transition hover:text-cyan-400">Profil & Keunggulan</a>
           <a href="/berita" class="transition hover:text-cyan-400">Berita & Info</a>
           <a href="/karya-siswa" class="transition hover:text-cyan-400">Karya Siswa</a>
           <a href="/#kontak" class="transition hover:text-cyan-400">Lokasi</a>
         </nav>
 
-
-        <div class="flex items-center gap-2">
-          <a href="/ppdb" class="rounded-full bg-cyan-500 px-5 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-400 sm:text-sm">
+        <!-- Tombol PPDB & Hamburger Mobile -->
+        <div class="flex items-center gap-2.5">
+          <a href="/ppdb" class="rounded-full bg-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-400 sm:px-5 sm:text-sm">
             SPMB / PPDB
           </a>
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Buka Menu Navigasi"
+            aria-expanded="false"
+            class="inline-flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900 p-2 text-slate-300 transition hover:border-cyan-500/50 hover:text-cyan-400 md:hidden"
+          >
+            <svg id="icon-menu-open" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <svg id="icon-menu-close" class="hidden h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
+      </div>
+
+      <!-- Panel Navigasi Mobile (Dropdown HP) -->
+      <div id="mobile-menu" class="hidden border-t border-slate-800 bg-slate-950/95 px-4 py-4 md:hidden">
+        <nav class="flex flex-col space-y-2 text-sm font-medium text-slate-200">
+          <a href="/#profil" class="mobile-nav-link rounded-xl px-3 py-2.5 transition hover:bg-slate-900 hover:text-cyan-400">
+            Profil & Keunggulan
+          </a>
+          <a href="/berita" class="mobile-nav-link rounded-xl px-3 py-2.5 transition hover:bg-slate-900 hover:text-cyan-400">
+            Berita & Info
+          </a>
+          <a href="/karya-siswa" class="mobile-nav-link rounded-xl px-3 py-2.5 transition hover:bg-slate-900 hover:text-cyan-400">
+            Karya Siswa
+          </a>
+          <a href="/#kontak" class="mobile-nav-link rounded-xl px-3 py-2.5 transition hover:bg-slate-900 hover:text-cyan-400">
+            Lokasi Sekolah
+          </a>
+          <div class="pt-2 border-t border-slate-800/80">
+            <a href="/ppdb" class="block rounded-xl bg-cyan-500/15 border border-cyan-500/30 px-3 py-2.5 text-center font-bold text-cyan-400">
+              Formulir & Cek Status PPDB
+            </a>
+          </div>
+        </nav>
       </div>
     </header>
 
@@ -75,6 +113,7 @@ const { title } = Astro.props;
           <h3 class="text-sm font-bold text-white uppercase tracking-wider">Tautan Cepat</h3>
           <ul class="mt-2 space-y-1.5">
             <li><a href="/ppdb" class="hover:text-cyan-400">Pendaftaran Peserta Didik Baru</a></li>
+            <li><a href="/berita" class="hover:text-cyan-400">Berita & Pengumuman Resmi</a></li>
             <li><a href="/karya-siswa" class="hover:text-cyan-400">Galeri Karya & Prestasi Siswa</a></li>
             <li><a href="/admin" class="text-slate-500 hover:text-slate-300">Portal Operator / Admin</a></li>
           </ul>
@@ -110,12 +149,35 @@ const { title } = Astro.props;
       </div>
     </div>
 
-    <script>
+    <script is:inline>
+      // Menu Hamburger Mobile
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const iconOpen = document.getElementById('icon-menu-open');
+      const iconClose = document.getElementById('icon-menu-close');
+
+      mobileMenuBtn?.addEventListener('click', () => {
+        const isHidden = mobileMenu?.classList.toggle('hidden');
+        iconOpen?.classList.toggle('hidden', !isHidden);
+        iconClose?.classList.toggle('hidden', isHidden);
+        mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+      });
+
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileMenu?.classList.add('hidden');
+          iconOpen?.classList.remove('hidden');
+          iconClose?.classList.add('hidden');
+          mobileMenuBtn?.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // Widget Chat AI
       const toggleBtn = document.getElementById('toggle-chat');
       const closeBtn = document.getElementById('close-chat');
       const chatBox = document.getElementById('chat-box');
       const chatForm = document.getElementById('chat-form');
-      const chatInput = document.getElementById('chat-input') as HTMLInputElement;
+      const chatInput = document.getElementById('chat-input');
       const messages = document.getElementById('chat-messages');
 
       toggleBtn?.addEventListener('click', () => chatBox?.classList.toggle('hidden'));
