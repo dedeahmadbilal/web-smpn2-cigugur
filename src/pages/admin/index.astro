@@ -7,6 +7,7 @@ if (Astro.cookies.get('smp_admin_session')?.value !== 'authenticated_token_valid
 
 const db = Astro.locals.runtime.env.DB;
 const { results: pendaftar } = await db.prepare('SELECT * FROM pendaftar_ppdb ORDER BY id DESC').all();
+const { results: berita } = await db.prepare('SELECT * FROM berita ORDER BY id DESC').all();
 const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY id DESC').all();
 ---
 <BaseLayout title="Dashboard Operator">
@@ -14,7 +15,7 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
     <div class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-6">
       <div>
         <h1 class="text-2xl font-bold text-cyan-400">Dashboard Operator SMPN 2 Cigugur</h1>
-        <p class="text-xs text-slate-400">Verifikasi berkas calon peserta didik baru dan kelola etalase karya siswa.</p>
+        <p class="text-xs text-slate-400">Kelola verifikasi SPMB/PPDB, berita sekolah, dan etalase karya siswa.</p>
       </div>
       <form action="/api/admin/auth" method="POST">
         <input type="hidden" name="action" value="logout" />
@@ -24,8 +25,8 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
       </form>
     </div>
 
-    <!-- Tabel PPDB -->
-    <div class="mb-12">
+    <!-- BAGIAN 1: DATA PENDAFTAR PPDB -->
+    <div class="mb-14">
       <h2 class="mb-4 text-lg font-bold text-white">1. Data Pendaftar SPMB / PPDB ({pendaftar.length} Calon Siswa)</h2>
       <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900">
         <table class="w-full text-left text-xs">
@@ -53,7 +54,7 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
                   <span class="rounded bg-slate-800 px-2 py-0.5">{siswa.jalur_pendaftaran}</span>
                   <div class="mt-1">
                     <a href={`https://wa.me{siswa.no_whatsapp.replace(/^0/, '62')}`} target="_blank" class="text-emerald-400 hover:underline">
-                      Hubungi WA ({siswa.no_whatsapp})
+                      WA ({siswa.no_whatsapp})
                     </a>
                   </div>
                 </td>
@@ -81,10 +82,49 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
       </div>
     </div>
 
-    <!-- Kelola Karya Siswa -->
-    <div class="grid gap-8 md:grid-cols-3">
+    <!-- BAGIAN 2: KELOLA BERITA & PENGUMUMAN -->
+    <div class="mb-14 grid gap-8 border-t border-slate-800 pt-10 md:grid-cols-3">
       <div class="h-fit rounded-2xl border border-slate-800 bg-slate-900 p-6">
-        <h2 class="text-lg font-bold text-cyan-400">2. Tambah Karya Siswa</h2>
+        <h2 class="text-lg font-bold text-cyan-400">2. Posting Berita / Pengumuman</h2>
+        <form id="berita-form" class="mt-4 space-y-3 text-xs">
+          <input type="text" name="judul" placeholder="Judul Berita atau Pengumuman" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+          <select name="kategori" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2">
+            <option value="Berita Kegiatan">Berita Kegiatan</option>
+            <option value="Pengumuman Resmi">Pengumuman Resmi</option>
+            <option value="Prestasi">Prestasi Sekolah</option>
+          </select>
+          <input type="text" name="ringkasan" placeholder="Ringkasan singkat (1-2 kalimat)..." required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+          <textarea name="isi" rows="4" placeholder="Isi lengkap berita atau pengumuman..." required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"></textarea>
+          <div>
+            <label class="block text-slate-400 mb-1">Foto Sampul (Opsional, JPG/PNG)</label>
+            <input type="file" name="gambar" accept=".jpg,.jpeg,.png,.webp" class="w-full text-slate-400 file:mr-3 file:rounded file:border-0 file:bg-cyan-500/20 file:px-3 file:py-1.5 file:text-cyan-400" />
+          </div>
+          <button type="submit" id="btn-berita" class="w-full rounded-xl bg-cyan-500 py-2.5 font-bold text-slate-950 hover:bg-cyan-400">
+            Terbitkan Berita
+          </button>
+        </form>
+      </div>
+
+      <div class="space-y-3 md:col-span-2">
+        <h2 class="text-lg font-bold text-white">Daftar Berita & Pengumuman ({berita.length})</h2>
+        {berita.map((item: any) => (
+          <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900 p-4 text-xs">
+            <div>
+              <span class="font-bold text-amber-400">[{item.kategori}]</span> <strong class="text-white">{item.judul}</strong>
+              <p class="mt-1 text-slate-400">{item.ringkasan}</p>
+            </div>
+            <button data-id={item.id} class="hapus-berita ml-4 shrink-0 rounded-lg bg-rose-500/10 px-3 py-1.5 text-rose-400 hover:bg-rose-500/20">
+              Hapus
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- BAGIAN 3: KELOLA KARYA SISWA -->
+    <div class="grid gap-8 border-t border-slate-800 pt-10 md:grid-cols-3">
+      <div class="h-fit rounded-2xl border border-slate-800 bg-slate-900 p-6">
+        <h2 class="text-lg font-bold text-cyan-400">3. Tambah Karya Siswa</h2>
         <form id="karya-form" class="mt-4 space-y-3 text-xs">
           <input type="text" name="judul" placeholder="Judul Karya / Proyek" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
           <select name="kategori" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2">
@@ -105,14 +145,14 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
       </div>
 
       <div class="space-y-3 md:col-span-2">
-        <h2 class="text-lg font-bold text-white">Daftar Karya Terpublikasi</h2>
+        <h2 class="text-lg font-bold text-white">Daftar Karya Terpublikasi ({karya.length})</h2>
         {karya.map((item: any) => (
           <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900 p-4 text-xs">
             <div>
               <span class="font-bold text-cyan-400">[{item.kategori}]</span> <strong class="text-white">{item.judul}</strong>
               <p class="mt-1 text-slate-400">{item.nama_siswa} ({item.kelas}) — {item.deskripsi}</p>
             </div>
-            <button data-id={item.id} class="hapus-karya ml-4 rounded-lg bg-rose-500/10 px-3 py-1.5 text-rose-400 hover:bg-rose-500/20">
+            <button data-id={item.id} class="hapus-karya ml-4 shrink-0 rounded-lg bg-rose-500/10 px-3 py-1.5 text-rose-400 hover:bg-rose-500/20">
               Hapus
             </button>
           </div>
@@ -122,6 +162,7 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
   </section>
 
   <script>
+    // 1. Update Status PPDB
     document.querySelectorAll('.status-select').forEach((select) => {
       select.addEventListener('change', async (e) => {
         const target = e.target as HTMLSelectElement;
@@ -137,31 +178,57 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
       });
     });
 
-    const karyaForm = document.getElementById('karya-form') as HTMLFormElement;
-    karyaForm?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const formData = new FormData(karyaForm);
-      const payload = Object.fromEntries(formData.entries());
-
-      const res = await fetch('/api/admin/karya', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (res.ok) window.location.reload();
-    });
-
-    document.querySelectorAll('.hapus-karya').forEach((btn) => {
-      btn.addEventListener('click', async (e) => {
-        if (!confirm('Hapus karya ini?')) return;
-        const id = (e.target as HTMLElement).getAttribute('data-id');
-        const res = await fetch('/api/admin/karya', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'delete', id })
-        });
-        if (res.ok) window.location.reload();
-      });
-    });
-  </script>
-</BaseLayout>
+    // 2. Tambah & Hapus Berita
+const beritaForm = document.getElementById('berita-form') as HTMLFormElement;
+beritaForm?.addEventListener('submit', async (e) => {
+e.preventDefault();
+const btn = document.getElementById('btn-berita') as HTMLButtonElement;
+btn.textContent = 'Mengunggah...';
+btn.disabled = true;
+const formData = new FormData(beritaForm);
+const res = await fetch('/api/admin/berita', { method: 'POST', body: formData });
+if (res.ok) {
+window.location.reload();
+} else {
+alert('Gagal menerbitkan berita.');
+btn.textContent = 'Terbitkan Berita';
+btn.disabled = false;
+}
+});
+document.querySelectorAll('.hapus-berita').forEach((btn) => {
+btn.addEventListener('click', async (e) => {
+if (!confirm('Hapus berita/pengumuman ini?')) return;
+const id = (e.target as HTMLElement).getAttribute('data-id');
+const res = await fetch('/api/admin/berita', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ action: 'delete', id })
+});
+if (res.ok) window.location.reload();
+});
+});
+// 3. Tambah & Hapus Karya Siswa
+const karyaForm = document.getElementById('karya-form') as HTMLFormElement;
+karyaForm?.addEventListener('submit', async (e) => {
+e.preventDefault();
+const formData = new FormData(karyaForm);
+const payload = Object.fromEntries(formData.entries());
+const res = await fetch('/api/admin/karya', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify(payload)
+});
+if (res.ok) window.location.reload();
+});
+document.querySelectorAll('.hapus-karya').forEach((btn) => {
+btn.addEventListener('click', async (e) => {
+if (!confirm('Hapus karya ini?')) return;
+const id = (e.target as HTMLElement).getAttribute('data-id');
+const res = await fetch('/api/admin/karya', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ action: 'delete', id })
+});
+if (res.ok) window.location.reload();
+});
+});
