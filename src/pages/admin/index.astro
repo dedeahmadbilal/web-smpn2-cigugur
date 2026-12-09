@@ -5,25 +5,55 @@ if (Astro.cookies.get('smp_admin_session')?.value !== 'authenticated_token_valid
   return Astro.redirect('/admin/login');
 }
 
-const db = Astro.locals.runtime.env.DB;
-const { results: pendaftar } = await db.prepare('SELECT * FROM pendaftar_ppdb ORDER BY id DESC').all();
-const { results: berita } = await db.prepare('SELECT * FROM berita ORDER BY id DESC').all();
-const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY id DESC').all();
+const db = Astro.locals.runtime?.env?.DB;
+let pendaftar: any[] = [];
+let berita: any[] = [];
+let karya: any[] = [];
+let dbWarning = '';
+
+if (db) {
+  try {
+    const resPpdb = await db.prepare('SELECT * FROM pendaftar_ppdb ORDER BY id DESC').all();
+    pendaftar = resPpdb.results || [];
+  } catch (e: any) {
+    dbWarning += `Tabel pendaftar_ppdb: ${e.message}. `;
+  }
+
+  try {
+    const resBerita = await db.prepare('SELECT * FROM berita ORDER BY id DESC').all();
+    berita = resBerita.results || [];
+  } catch (e: any) {
+    dbWarning += `Tabel berita belum dibuat di D1. `;
+  }
+
+  try {
+    const resKarya = await db.prepare('SELECT * FROM karya_siswa ORDER BY id DESC').all();
+    karya = resKarya.results || [];
+  } catch (e: any) {
+    dbWarning += `Tabel karya_siswa: ${e.message}. `;
+  }
+} else {
+  dbWarning = 'Binding Database D1 (DB) belum terhubung di pengaturan Cloudflare.';
+}
 ---
 <BaseLayout title="Dashboard Operator">
   <section class="mx-auto max-w-6xl px-4 py-10">
+    <!-- Header Dashboard -->
     <div class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-6">
       <div>
         <h1 class="text-2xl font-bold text-cyan-400">Dashboard Operator SMPN 2 Cigugur</h1>
         <p class="text-xs text-slate-400">Kelola verifikasi SPMB/PPDB, berita sekolah, dan etalase karya siswa.</p>
       </div>
-      <form action="/api/admin/auth" method="POST">
-        <input type="hidden" name="action" value="logout" />
-        <button id="logout-btn" type="button" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/20">
+      <button id="logout-btn" type="button" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/20">
         Keluar
       </button>
-      </form>
     </div>
+
+    {dbWarning && (
+      <div class="mb-8 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-300">
+        <strong>Catatan Database:</strong> {dbWarning}
+      </div>
+    )}
 
     <!-- BAGIAN 1: DATA PENDAFTAR PPDB -->
     <div class="mb-14">
@@ -53,14 +83,14 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
                 <td class="p-4">
                   <span class="rounded bg-slate-800 px-2 py-0.5">{siswa.jalur_pendaftaran}</span>
                   <div class="mt-1">
-                    <a href={`https://wa.me/${String(siswa.no_whatsapp).replace(/^0/, '62')}`} target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">
+                    <a href={`https://wa.me/${siswa.no_whatsapp.replace(/^0/, '62')}`} target="_blank" class="text-emerald-400 hover:underline">
                       WA ({siswa.no_whatsapp})
                     </a>
                   </div>
                 </td>
                 <td class="p-4">
                   {siswa.file_kk_key ? (
-                    <a href={`/api/admin/ppdb-action?key=${encodeURIComponent(siswa.file_kk_key)}`} target="_blank" rel="noopener noreferrer" class="rounded bg-cyan-500/10 px-3 py-1.5 font-semibold text-cyan-400 hover:bg-cyan-500/20">
+                    <a href={`/api/admin/ppdb-action?key=${encodeURIComponent(siswa.file_kk_key)}`} target="_blank" class="rounded bg-cyan-500/10 px-3 py-1.5 font-semibold text-cyan-400 hover:bg-cyan-500/20">
                       Buka File KK
                     </a>
                   ) : (
@@ -96,7 +126,7 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
           <input type="text" name="ringkasan" placeholder="Ringkasan singkat (1-2 kalimat)..." required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
           <textarea name="isi" rows="4" placeholder="Isi lengkap berita atau pengumuman..." required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"></textarea>
           <div>
-            <label class="block text-slate-400 mb-1">Foto Sampul (Opsional, JPG/PNG)</label>
+            <label class="mb-1 block text-slate-400">Foto Sampul (Opsional, JPG/PNG)</label>
             <input type="file" name="gambar" accept=".jpg,.jpeg,.png,.webp" class="w-full text-slate-400 file:mr-3 file:rounded file:border-0 file:bg-cyan-500/20 file:px-3 file:py-1.5 file:text-cyan-400" />
           </div>
           <button type="submit" id="btn-berita" class="w-full rounded-xl bg-cyan-500 py-2.5 font-bold text-slate-950 hover:bg-cyan-400">
@@ -162,17 +192,17 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
   </section>
 
   <script>
-    async function readError(res: Response, fallback: string) {
-      try {
-        const data = await res.json();
-        return data?.error || data?.message || fallback;
-      } catch {
-        const text = await res.text();
-        return text || fallback;
-      }
-    }
+    // Logout
+    document.getElementById('logout-btn')?.addEventListener('click', async () => {
+      await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'logout' })
+      });
+      window.location.href = '/admin/login';
+    });
 
-    // 1. Update Status PPDB
+    // Update Status PPDB
     document.querySelectorAll('.status-select').forEach((select) => {
       select.addEventListener('change', async (e) => {
         const target = e.target as HTMLSelectElement;
@@ -184,16 +214,11 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id, status })
         });
-
-        if (res.ok) {
-          alert(`Status diperbarui menjadi: ${status}`);
-        } else {
-          alert(await readError(res, 'Gagal memperbarui status PPDB.'));
-        }
+        if (res.ok) alert('Status diperbarui menjadi: ' + status);
       });
     });
 
-    // 2. Tambah & Hapus Berita
+    // Tambah & Hapus Berita
     const beritaForm = document.getElementById('berita-form') as HTMLFormElement;
     beritaForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -201,19 +226,12 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
       btn.textContent = 'Mengunggah...';
       btn.disabled = true;
 
-      try {
-        const formData = new FormData(beritaForm);
-        const res = await fetch('/api/admin/berita', { method: 'POST', body: formData });
-
-        if (res.ok) {
-          window.location.reload();
-        } else {
-          alert(await readError(res, 'Gagal menerbitkan berita.'));
-          btn.textContent = 'Terbitkan Berita';
-          btn.disabled = false;
-        }
-      } catch {
-        alert('Tidak dapat terhubung ke server.');
+      const formData = new FormData(beritaForm);
+      const res = await fetch('/api/admin/berita', { method: 'POST', body: formData });
+      if (res.ok) {
+        window.location.reload();
+      } else {
+        alert('Gagal menerbitkan berita.');
         btn.textContent = 'Terbitkan Berita';
         btn.disabled = false;
       }
@@ -228,32 +246,23 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'delete', id })
         });
-
-        if (res.ok) {
-          window.location.reload();
-        } else {
-          alert(await readError(res, 'Gagal menghapus berita.'));
-        }
+        if (res.ok) window.location.reload();
       });
     });
 
-    // 3. Tambah & Hapus Karya Siswa
+    // Tambah & Hapus Karya Siswa
     const karyaForm = document.getElementById('karya-form') as HTMLFormElement;
     karyaForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const formData = new FormData(karyaForm);
       const payload = Object.fromEntries(formData.entries());
+
       const res = await fetch('/api/admin/karya', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-
-      if (res.ok) {
-        window.location.reload();
-      } else {
-        alert(await readError(res, 'Gagal mempublikasikan karya.'));
-      }
+      if (res.ok) window.location.reload();
     });
 
     document.querySelectorAll('.hapus-karya').forEach((btn) => {
@@ -265,22 +274,8 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'delete', id })
         });
-
-        if (res.ok) {
-          window.location.reload();
-        } else {
-          alert(await readError(res, 'Gagal menghapus karya.'));
-        }
+        if (res.ok) window.location.reload();
       });
-
-    document.getElementById('logout-btn')?.addEventListener('click', async () => {
-      await fetch('/api/admin/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'logout' })
-      });
-      window.location.href = '/admin/login';
-    });
     });
   </script>
 </BaseLayout>
