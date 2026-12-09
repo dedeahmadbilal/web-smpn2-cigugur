@@ -1,28 +1,69 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-const error = Astro.url.searchParams.get('error');
+
+if (Astro.cookies.get('smp_admin_session')?.value === 'authenticated_token_valid') {
+  return Astro.redirect('/admin');
+}
 ---
 <BaseLayout title="Login Operator">
   <section class="mx-auto flex min-h-[70vh] max-w-md items-center px-4">
     <div class="w-full rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-xl">
       <h1 class="text-2xl font-bold text-cyan-400">Operator SMPN 2 Cigugur</h1>
-      <p class="mt-1 text-xs text-slate-400">Masuk untuk mengelola data SPMB/PPDB dan publikasi karya siswa.</p>
+      <p class="mt-1 text-xs text-slate-400">Masuk untuk mengelola data SPMB/PPDB, berita, dan karya siswa.</p>
 
-      {error && (
-        <div class="mt-4 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-400">
-          Kata sandi operator salah.
-        </div>
-      )}
+      <div id="login-error" class="mt-4 hidden rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-400"></div>
 
-      <form action="/api/admin/auth" method="POST" class="mt-6 space-y-4">
+      <form id="login-form" class="mt-6 space-y-4">
         <div>
           <label class="block text-xs font-medium text-slate-300">Kata Sandi</label>
-          <input type="password" name="password" required placeholder="••••••••" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm focus:border-cyan-400 focus:outline-none" />
+          <input type="password" id="password" name="password" required placeholder="••••••••" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm focus:border-cyan-400 focus:outline-none" />
         </div>
-        <button type="submit" class="w-full rounded-xl bg-cyan-500 py-2.5 text-sm font-bold text-slate-950 hover:bg-cyan-400">
+        <button type="submit" id="login-btn" class="w-full rounded-xl bg-cyan-500 py-2.5 text-sm font-bold text-slate-950 hover:bg-cyan-400">
           Masuk Dashboard
         </button>
       </form>
     </div>
   </section>
+
+  <script>
+    const form = document.getElementById('login-form') as HTMLFormElement;
+    const errorBox = document.getElementById('login-error');
+    const btn = document.getElementById('login-btn') as HTMLButtonElement;
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (errorBox) errorBox.classList.add('hidden');
+      btn.textContent = 'Memeriksa...';
+      btn.disabled = true;
+
+      const password = (document.getElementById('password') as HTMLInputElement).value;
+
+      try {
+        const res = await fetch('/api/admin/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          window.location.href = '/admin';
+        } else {
+          if (errorBox) {
+            errorBox.textContent = data.error || 'Kata sandi salah.';
+            errorBox.classList.remove('hidden');
+          }
+          btn.textContent = 'Masuk Dashboard';
+          btn.disabled = false;
+        }
+      } catch {
+        if (errorBox) {
+          errorBox.textContent = 'Gagal terhubung ke server.';
+          errorBox.classList.remove('hidden');
+        }
+        btn.textContent = 'Masuk Dashboard';
+        btn.disabled = false;
+      }
+    });
+  </script>
 </BaseLayout>
