@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { AwsClient } from 'aws4fetch';
 
 export const POST: APIRoute = async ({ request, locals, cookies }) => {
   if (cookies.get('smp_admin_session')?.value !== 'authenticated_token_valid') {
@@ -21,12 +22,24 @@ export const GET: APIRoute = async ({ url, locals, cookies }) => {
   const key = url.searchParams.get('key');
   if (!key) return new Response('File tidak ditemukan', { status: 404 });
 
-  const object = await locals.runtime.env.BUCKET.get(key);
-  if (!object) return new Response('Berkas kosong di R2', { status: 404 });
+  const env = locals.runtime.env;
+  const s3 = new AwsClient({
+    accessKeyId: env.B2_KEY_ID,
+    secretAccessKey: env.B2_APP_KEY,
+    service: 's3',
+    region: 'us-west-004', // Sesuaikan dengan kode region di endpoint B2 Anda
+  });
+
+  const fileUrl = `${env.B2_ENDPOINT}/${env.B2_BUCKET_NAME}/${key}`;
+  const b2Res = await s3.fetch(fileUrl, { method: 'GET' });
+
+  if (!b2Res.ok) {
+    return new Response('Berkas gagal dimuat dari Backblaze B2', { status: 404 });
+  }
 
   const headers = new Headers();
-  object.writeHttpMetadata(headers);
-  headers.set('etag', object.httpEtag);
+  headers.set('Content-Type', b2Res.headers.get('Content-Type') || 'application/octet-stream');
 
-  return new Response(object.body, { headers });
+  return new Response(b2Res.body, { headers });
 };
+
