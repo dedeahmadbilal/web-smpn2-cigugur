@@ -53,14 +53,14 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
                 <td class="p-4">
                   <span class="rounded bg-slate-800 px-2 py-0.5">{siswa.jalur_pendaftaran}</span>
                   <div class="mt-1">
-                    <a href={`https://wa.me{siswa.no_whatsapp.replace(/^0/, '62')}`} target="_blank" class="text-emerald-400 hover:underline">
+                    <a href={`https://wa.me/${String(siswa.no_whatsapp).replace(/^0/, '62')}`} target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">
                       WA ({siswa.no_whatsapp})
                     </a>
                   </div>
                 </td>
                 <td class="p-4">
                   {siswa.file_kk_key ? (
-                    <a href={`/api/admin/ppdb-action?key=${encodeURIComponent(siswa.file_kk_key)}`} target="_blank" class="rounded bg-cyan-500/10 px-3 py-1.5 font-semibold text-cyan-400 hover:bg-cyan-500/20">
+                    <a href={`/api/admin/ppdb-action?key=${encodeURIComponent(siswa.file_kk_key)}`} target="_blank" rel="noopener noreferrer" class="rounded bg-cyan-500/10 px-3 py-1.5 font-semibold text-cyan-400 hover:bg-cyan-500/20">
                       Buka File KK
                     </a>
                   ) : (
@@ -162,6 +162,16 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
   </section>
 
   <script>
+    async function readError(res: Response, fallback: string) {
+      try {
+        const data = await res.json();
+        return data?.error || data?.message || fallback;
+      } catch {
+        const text = await res.text();
+        return text || fallback;
+      }
+    }
+
     // 1. Update Status PPDB
     document.querySelectorAll('.status-select').forEach((select) => {
       select.addEventListener('change', async (e) => {
@@ -174,62 +184,94 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id, status })
         });
-        if (res.ok) alert(`Status diperbarui menjadi: ${status}`);
+
+        if (res.ok) {
+          alert(`Status diperbarui menjadi: ${status}`);
+        } else {
+          alert(await readError(res, 'Gagal memperbarui status PPDB.'));
+        }
       });
     });
 
     // 2. Tambah & Hapus Berita
-const beritaForm = document.getElementById('berita-form') as HTMLFormElement;
-beritaForm?.addEventListener('submit', async (e) => {
-e.preventDefault();
-const btn = document.getElementById('btn-berita') as HTMLButtonElement;
-btn.textContent = 'Mengunggah...';
-btn.disabled = true;
-const formData = new FormData(beritaForm);
-const res = await fetch('/api/admin/berita', { method: 'POST', body: formData });
-if (res.ok) {
-window.location.reload();
-} else {
-alert('Gagal menerbitkan berita.');
-btn.textContent = 'Terbitkan Berita';
-btn.disabled = false;
-}
-});
-document.querySelectorAll('.hapus-berita').forEach((btn) => {
-btn.addEventListener('click', async (e) => {
-if (!confirm('Hapus berita/pengumuman ini?')) return;
-const id = (e.target as HTMLElement).getAttribute('data-id');
-const res = await fetch('/api/admin/berita', {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ action: 'delete', id })
-});
-if (res.ok) window.location.reload();
-});
-});
-// 3. Tambah & Hapus Karya Siswa
-const karyaForm = document.getElementById('karya-form') as HTMLFormElement;
-karyaForm?.addEventListener('submit', async (e) => {
-e.preventDefault();
-const formData = new FormData(karyaForm);
-const payload = Object.fromEntries(formData.entries());
-const res = await fetch('/api/admin/karya', {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify(payload)
-});
-if (res.ok) window.location.reload();
-});
-document.querySelectorAll('.hapus-karya').forEach((btn) => {
-btn.addEventListener('click', async (e) => {
-if (!confirm('Hapus karya ini?')) return;
-const id = (e.target as HTMLElement).getAttribute('data-id');
-const res = await fetch('/api/admin/karya', {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ action: 'delete', id })
-});
-if (res.ok) window.location.reload();
-});
-});
-</script>
+    const beritaForm = document.getElementById('berita-form') as HTMLFormElement;
+    beritaForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-berita') as HTMLButtonElement;
+      btn.textContent = 'Mengunggah...';
+      btn.disabled = true;
+
+      try {
+        const formData = new FormData(beritaForm);
+        const res = await fetch('/api/admin/berita', { method: 'POST', body: formData });
+
+        if (res.ok) {
+          window.location.reload();
+        } else {
+          alert(await readError(res, 'Gagal menerbitkan berita.'));
+          btn.textContent = 'Terbitkan Berita';
+          btn.disabled = false;
+        }
+      } catch {
+        alert('Tidak dapat terhubung ke server.');
+        btn.textContent = 'Terbitkan Berita';
+        btn.disabled = false;
+      }
+    });
+
+    document.querySelectorAll('.hapus-berita').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        if (!confirm('Hapus berita/pengumuman ini?')) return;
+        const id = (e.target as HTMLElement).getAttribute('data-id');
+        const res = await fetch('/api/admin/berita', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete', id })
+        });
+
+        if (res.ok) {
+          window.location.reload();
+        } else {
+          alert(await readError(res, 'Gagal menghapus berita.'));
+        }
+      });
+    });
+
+    // 3. Tambah & Hapus Karya Siswa
+    const karyaForm = document.getElementById('karya-form') as HTMLFormElement;
+    karyaForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(karyaForm);
+      const payload = Object.fromEntries(formData.entries());
+      const res = await fetch('/api/admin/karya', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        window.location.reload();
+      } else {
+        alert(await readError(res, 'Gagal mempublikasikan karya.'));
+      }
+    });
+
+    document.querySelectorAll('.hapus-karya').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        if (!confirm('Hapus karya ini?')) return;
+        const id = (e.target as HTMLElement).getAttribute('data-id');
+        const res = await fetch('/api/admin/karya', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete', id })
+        });
+
+        if (res.ok) {
+          window.location.reload();
+        } else {
+          alert(await readError(res, 'Gagal menghapus karya.'));
+        }
+      });
+    });
+  </script>
+</BaseLayout>
