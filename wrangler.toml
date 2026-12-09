@@ -15,8 +15,3 @@ database_id = "c78026c6-7920-4bfc-8a39-ac268e6f56fd"
 [ai]
 binding = "AI"
 
-[vars]
-B2_APP_KEY = "K003UmkphPN/BjHyWTR9DlKrZzhwbs8"
-B2_BUCKET_NAME = "berkas-ppdb-smpn2cigugur"
-B2_ENDPOINT = "https://backblazeb2.com"
-B2_KEY_ID = "003e9b21c14666f0000000001"
