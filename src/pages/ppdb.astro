@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="SPMB / PPDB Online">
+  <section class="mx-auto max-w-5xl px-4 py-12">
+    <div class="mb-8 text-center">
+      <h1 class="text-3xl font-bold text-white">Sistem Penerimaan Murid Baru (SPMB / PPDB)</h1>
+      <p class="mt-2 text-sm text-slate-400">SMP Negeri 2 Cigugur • Jl. Bunar No. 9, Desa Pagerbumi, Kab. Pangandaran</p>
+    </div>
+
+    <div class="grid gap-8 md:grid-cols-5">
+      <!-- Form Pendaftaran -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-6 md:col-span-3">
+        <h2 class="text-xl font-bold text-cyan-400">Formulir Pendaftaran Online</h2>
+        <p class="mt-1 text-xs text-slate-400">Lengkapi biodata calon peserta didik sesuai Ijazah SD/MI atau Kartu Keluarga.</p>
+
+        <form id="ppdb-form" class="mt-6 space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-300">Nama Lengkap Calon Siswa</label>
+            <input type="text" name="nama_lengkap" required placeholder="Contoh: Muhammad Rizki" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm focus:border-cyan-400 focus:outline-none" />
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="block text-xs font-medium text-slate-300">NISN (10 Digit)</label>
+              <input type="text" name="nisn" required placeholder="0123456789" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm focus:border-cyan-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300">No. WhatsApp Orang Tua/Siswa</label>
+              <input type="tel" name="no_whatsapp" required placeholder="0812xxxxxxxx" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm focus:border-cyan-400 focus:outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300">Asal Sekolah (SD / MI)</label>
+            <input type="text" name="asal_sekolah" required placeholder="Contoh: SDN 1 Pagerbumi" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm focus:border-cyan-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300">Jalur Pendaftaran</label>
+            <select name="jalur_pendaftaran" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm focus:border-cyan-400 focus:outline-none">
+              <option value="Domisili">Jalur Domisili / Zonasi</option>
+              <option value="Prestasi">Jalur Prestasi (Akademik / Non-Akademik)</option>
+              <option value="Afirmasi">Jalur Afirmasi</option>
+              <option value="Mutasi">Jalur Mutasi / Perpindahan Tugas Orang Tua</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300">Unggah Scan/Foto Kartu Keluarga (PDF/JPG/PNG)</label>
+            <input type="file" name="file_kk" accept=".pdf,.jpg,.jpeg,.png" required class="mt-1 w-full text-xs text-slate-400 file:mr-4 file:rounded-lg file:border-0 file:bg-cyan-500/20 file:px-4 file:py-2 file:font-semibold file:text-cyan-400 hover:file:bg-cyan-500/30" />
+          </div>
+          <button type="submit" class="w-full rounded-xl bg-cyan-500 py-3 text-sm font-bold text-slate-950 transition hover:bg-cyan-400">
+            Kirim Data Pendaftaran
+          </button>
+        </form>
+        <div id="form-result" class="mt-4 hidden rounded-xl border border-cyan-500/40 bg-cyan-950/50 p-4 text-sm text-cyan-200"></div>
+      </div>
+
+      <!-- Cek Status -->
+      <div class="h-fit rounded-2xl border border-slate-800 bg-slate-900 p-6 md:col-span-2">
+        <h2 class="text-lg font-bold text-white">Cek Status Verifikasi</h2>
+        <p class="mt-1 text-xs text-slate-400">Masukkan NISN calon siswa untuk melihat status berkas dan kelulusan.</p>
+        <form id="cek-form" class="mt-4 space-y-3">
+          <input type="text" id="cek-nisn" placeholder="Masukkan NISN..." required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm focus:border-cyan-400 focus:outline-none" />
+          <button type="submit" class="w-full rounded-lg border border-cyan-500 py-2.5 text-xs font-bold text-cyan-400 transition hover:bg-cyan-500/10">
+            Periksa Status Sekarang
+          </button>
+        </form>
+        <div id="cek-result" class="mt-4 hidden rounded-xl border border-slate-800 bg-slate-950 p-4 text-xs"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const ppdbForm = document.getElementById('ppdb-form') as HTMLFormElement;
+    const resultBox = document.getElementById('form-result');
+
+    ppdbForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(ppdbForm);
+      const res = await fetch('/api/ppdb', { method: 'POST', body: formData });
+      const data = await res.json();
+
+      if (resultBox) {
+        resultBox.classList.remove('hidden');
+        resultBox.innerHTML = data.success
+          ? `<strong>Pendaftaran Berhasil!</strong><br/>Nomor Registrasi Anda: <span class="font-mono font-bold underline">${data.kode}</span>. Panitia SMPN 2 Cigugur akan segera memverifikasi berkas Anda.`
+          : `<strong>Pendaftaran Gagal:</strong> ${data.error}`;
+      }
+      if (data.success) ppdbForm.reset();
+    });
+
+    const cekForm = document.getElementById('cek-form');
+    const cekResult = document.getElementById('cek-result');
+    cekForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nisn = (document.getElementById('cek-nisn') as HTMLInputElement).value;
+      const res = await fetch(`/api/ppdb?nisn=${encodeURIComponent(nisn)}`);
+      const data = await res.json();
+
+      if (cekResult) {
+        cekResult.classList.remove('hidden');
+        cekResult.innerHTML = data.found
+          ? `<p class="text-sm font-bold text-white">${data.nama}</p><p class="mt-0.5 text-slate-400">No. Reg: ${data.kode}</p><p class="mt-2 rounded bg-cyan-500/10 px-2.5 py-1.5 font-bold text-cyan-400">Status: ${data.status}</p>`
+          : `<p class="text-rose-400">NISN belum terdaftar di sistem SMPN 2 Cigugur.</p>`;
+      }
+    });
+  </script>
+</BaseLayout>
