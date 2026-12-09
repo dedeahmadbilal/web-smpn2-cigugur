@@ -20,3 +20,14 @@ CREATE TABLE IF NOT EXISTS karya_siswa (
   deskripsi TEXT NOT NULL,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS berita (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  judul TEXT NOT NULL,
+  kategori TEXT NOT NULL, -- 'Berita Kegiatan', 'Pengumuman Resmi', 'Prestasi'
+  ringkasan TEXT NOT NULL,
+  isi TEXT NOT NULL,
+  gambar_key TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
