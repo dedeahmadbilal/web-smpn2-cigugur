@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { AwsClient } from 'aws4fetch';
 
 export const POST: APIRoute = async ({ request, locals }) => {
   try {
@@ -16,10 +17,28 @@ export const POST: APIRoute = async ({ request, locals }) => {
     let fileKey = '';
 
     if (fileKk && fileKk.size > 0) {
-      fileKey = `kk/${nisn}-${Date.now()}-${fileKk.name}`;
-      await env.BUCKET.put(fileKey, await fileKk.arrayBuffer(), {
-        httpMetadata: { contentType: fileKk.type }
+      const s3 = new AwsClient({
+        accessKeyId: env.B2_KEY_ID,
+        secretAccessKey: env.B2_APP_KEY,
+        service: 's3',
+        region: 'us-west-004', // Sesuaikan dengan kode region di endpoint B2 Anda
       });
+
+      const cleanFileName = fileKk.name.replace(/[^a-zA-Z0-9.-]/g, '_');
+      fileKey = `kk/${nisn}-${Date.now()}-${cleanFileName}`;
+      const uploadUrl = `${env.B2_ENDPOINT}/${env.B2_BUCKET_NAME}/${fileKey}`;
+
+      const uploadRes = await s3.fetch(uploadUrl, {
+        method: 'PUT',
+        body: await fileKk.arrayBuffer(),
+        headers: {
+          'Content-Type': fileKk.type || 'application/octet-stream',
+        },
+      });
+
+      if (!uploadRes.ok) {
+        throw new Error('Gagal mengunggah berkas ke Backblaze B2');
+      }
     }
 
     await env.DB.prepare(
@@ -28,8 +47,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
     ).bind(kodePendaftaran, nama, nisn, asal, wa, jalur, fileKey).run();
 
     return new Response(JSON.stringify({ success: true, kode: kodePendaftaran }), { status: 200 });
-  } catch {
-    return new Response(JSON.stringify({ success: false, error: 'NISN sudah terdaftar atau data tidak valid.' }), { status: 400 });
+  } catch (err: any) {
+    return new Response(JSON.stringify({ success: false, error: 'NISN sudah terdaftar atau gagal mengunggah berkas.' }), { status: 400 });
   }
 };
 
@@ -51,3 +70,4 @@ export const GET: APIRoute = async ({ url, locals }) => {
     status: data.status_seleksi
   }), { status: 200 });
 };
+
