@@ -19,9 +19,9 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
       </div>
       <form action="/api/admin/auth" method="POST">
         <input type="hidden" name="action" value="logout" />
-        <button type="submit" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/20">
-          Keluar
-        </button>
+        <button id="logout-btn" type="button" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/20">
+        Keluar
+      </button>
       </form>
     </div>
 
