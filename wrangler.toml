@@ -1,0 +1,23 @@
+name = "smpn2-cigugur-pangandaran"
+main = "./dist/_worker.js/index.js"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "db_smpn2_cigugur"
+database_id = "GANTI_DENGAN_ID_D1_ANDA"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "berkas-ppdb-smpn2cigugur"
+
+[ai]
+binding = "AI"
+
+[vars]
+ADMIN_PASSWORD = "Netwocig2026!GantiPasswordIni"
