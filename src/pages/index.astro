@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Beranda Resmi">
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden px-4 py-20 text-center sm:py-28">
+    <div class="mx-auto max-w-4xl">
+      <div class="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-4 py-1.5 text-xs font-semibold text-cyan-400">
+        <span>NPSN: 20211655</span>
+        <span>•</span>
+        <span>Terakreditasi A</span>
+        <span>•</span>
+        <span>#NETWOCIG_GASIK</span>
+      </div>
+      <h1 class="mt-6 text-4xl font-extrabold tracking-tight sm:text-6xl">
+        Sekolah Berkarakter & <span class="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Adaptif Digital</span> di Pangandaran
+      </h1>
+      <p class="mx-auto mt-6 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
+        Selamat datang di portal digital resmi <strong>SMP Negeri 2 Cigugur</strong>. Menggabungkan transformasi pembelajaran berbasis teknologi, penguatan karakter keagamaan, dan kepedulian lingkungan.
+      </p>
+      <div class="mt-9 flex flex-wrap justify-center gap-4">
+        <a href="/ppdb" class="rounded-xl bg-cyan-500 px-7 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-400">
+          Daftar SPMB / PPDB Online
+        </a>
+        <a href="/karya-siswa" class="rounded-xl border border-slate-700 bg-slate-900/60 px-7 py-3.5 text-sm font-semibold transition hover:border-cyan-400">
+          Eksplorasi Karya Siswa
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bento Grid Profil & Keunggulan -->
+  <section id="profil" class="mx-auto max-w-6xl px-4 py-12">
+    <div class="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+      <div>
+        <h2 class="text-2xl font-bold sm:text-3xl">Pilar Pendidikan NETWOCIG</h2>
+        <p class="mt-1 text-sm text-slate-400">Mencetak lulusan unggul yang siap menghadapi tantangan era digital.</p>
+      </div>
+      <span class="text-xs font-mono text-cyan-400">Desa Pagerbumi, Kec. Cigugur</span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <!-- Card 1 -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 md:col-span-2">
+        <span class="rounded bg-cyan-500/10 px-2.5 py-1 text-[11px] font-bold text-cyan-400">TRANSFORMASI SEKOLAH</span>
+        <h3 class="mt-3 text-xl font-bold text-white">Digitalisasi Pembelajaran & Kompetensi Guru</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          SMP Negeri 2 Cigugur terus berinovasi memanfaatkan perangkat pembelajaran interaktif dan peningkatan mutu pendidik agar siswa terbiasa dengan literasi digital sejak dini.
+        </p>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
+        <span class="rounded bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-400">KARAKTER & RELIGI</span>
+        <h3 class="mt-3 text-lg font-bold text-white">Pembiasaan Keagamaan</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          Kegiatan rutin keagamaan yang membentuk akhlak mulia, kedisiplinan, dan kepribadian luhur peserta didik.
+        </p>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
+        <span class="rounded bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-400">KEPEMIMPINAN</span>
+        <h3 class="mt-3 text-lg font-bold text-white">Suara Demokrasi & OSIS</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          Melatih jiwa kepemimpinan dan tanggung jawab siswa melalui pemilihan ketua OSIS yang demokratis serta ekstrakurikuler aktif.
+        </p>
+      </div>
+
+      <!-- Card 4: Virtual Tour / Lingkungan -->
+      <div id="virtual-tour" class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 md:col-span-2">
+        <span class="rounded bg-blue-500/10 px-2.5 py-1 text-[11px] font-bold text-blue-400">LINGKUNGAN ASRI</span>
+        <h3 class="mt-3 text-lg font-bold text-white">Kampus Nyaman & Peduli Lingkungan</h3>
+        <p class="mt-2 mb-4 text-sm text-slate-400">
+          Berlokasi di Jl. Bunar No. 9, Desa Pagerbumi dengan suasana belajar yang asri, bersih, dan kondusif.
+        </p>
+        <div class="overflow-hidden rounded-xl border border-slate-800">
+          <iframe
+            title="Peta Lokasi SMP Negeri 2 Cigugur"
+            src="https://google.com"
+            class="h-56 w-full border-0 grayscale invert contrast-125 opacity-85"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
