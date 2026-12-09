@@ -1,0 +1,153 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Website Resmi SMP Negeri 2 Cigugur (NETWOCIG) - Jl. Bunar No. 9, Desa Pagerbumi, Kec. Cigugur, Kab. Pangandaran. Akreditasi A." />
+    <title>{title} | SMP Negeri 2 Cigugur</title>
+  </head>
+  <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-cyan-500 selection:text-slate-950">
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
+        <a href="/" class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 font-extrabold text-slate-950 shadow-lg shadow-cyan-500/20">
+            N2C
+          </div>
+          <div>
+            <div class="text-sm font-extrabold tracking-tight text-white sm:text-base">
+              SMPN 2 <span class="text-cyan-400">CIGUGUR</span>
+            </div>
+            <div class="text-[10px] font-medium tracking-wider text-slate-400 uppercase">
+              Kab. Pangandaran • Akreditasi A
+            </div>
+          </div>
+        </a>
+
+        <nav class="hidden gap-7 text-sm font-medium text-slate-300 md:flex">
+          <a href="/#profil" class="transition hover:text-cyan-400">Profil & Keunggulan</a>
+          <a href="/#virtual-tour" class="transition hover:text-cyan-400">Lingkungan Sekolah</a>
+          <a href="/karya-siswa" class="transition hover:text-cyan-400">Karya Siswa</a>
+          <a href="/#kontak" class="transition hover:text-cyan-400">Lokasi</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <a href="/ppdb" class="rounded-full bg-cyan-500 px-5 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-400 sm:text-sm">
+            SPMB / PPDB
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <!-- Footer Resmi Sekolah -->
+    <footer id="kontak" class="mt-20 border-t border-slate-800 bg-slate-900/50 py-12 text-xs text-slate-400">
+      <div class="mx-auto grid max-w-6xl gap-8 px-4 md:grid-cols-3">
+        <div>
+          <h3 class="text-base font-bold text-white">SMP Negeri 2 Cigugur</h3>
+          <p class="mt-2 leading-relaxed">
+            Institusi pendidikan menengah pertama negeri terakreditasi A di Kabupaten Pangandaran yang mengintegrasikan digitalisasi pembelajaran dan pendidikan karakter.
+          </p>
+          <div class="mt-3 inline-block rounded border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 font-mono text-cyan-400">
+            NPSN: 20211655
+          </div>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-white uppercase tracking-wider">Alamat & Kontak</h3>
+          <ul class="mt-2 space-y-1.5">
+            <li>Jl. Bunar No. 9, Desa Pagerbumi</li>
+            <li>Kec. Cigugur, Kab. Pangandaran, Jawa Barat</li>
+            <li>Email: smpn2_cigugur@yahoo.co.id</li>
+            <li>Instagram: <a href="https://www.instagram.com/smpn2_cigugur/" target="_blank" class="text-cyan-400 hover:underline">@smpn2_cigugur</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-white uppercase tracking-wider">Tautan Cepat</h3>
+          <ul class="mt-2 space-y-1.5">
+            <li><a href="/ppdb" class="hover:text-cyan-400">Pendaftaran Peserta Didik Baru</a></li>
+            <li><a href="/karya-siswa" class="hover:text-cyan-400">Galeri Karya & Prestasi Siswa</a></li>
+            <li><a href="/admin" class="text-slate-500 hover:text-slate-300">Portal Operator / Admin</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="mx-auto mt-8 max-w-6xl border-t border-slate-800/80 px-4 pt-6 text-center text-slate-500">
+        &copy; {new Date().getFullYear()} SMP Negeri 2 Cigugur (NETWOCIG). Ditenagai oleh Cloudflare Edge.
+      </div>
+    </footer>
+
+    <!-- Widget Chatbot AI NETWOCIG -->
+    <div id="ai-widget" class="fixed bottom-5 right-5 z-50">
+      <button id="toggle-chat" class="flex items-center gap-2 rounded-full bg-cyan-500 px-4 py-3 text-xs font-bold text-slate-950 shadow-lg shadow-cyan-500/25 transition hover:bg-cyan-400 sm:text-sm">
+        <span>Tanya Asisten NETWOCIG</span>
+      </button>
+      <div id="chat-box" class="mt-3 hidden w-80 rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-2xl sm:w-96">
+        <div class="mb-2 flex items-center justify-between border-b border-slate-800 pb-2">
+          <div>
+            <span class="text-sm font-bold text-cyan-400">Asisten Virtual SMPN 2 Cigugur</span>
+            <span class="block text-[10px] text-slate-400">Online • Informasi Sekolah & PPDB</span>
+          </div>
+          <button id="close-chat" class="rounded bg-slate-800 px-2 py-1 text-xs text-slate-300 hover:text-white">Tutup</button>
+        </div>
+        <div id="chat-messages" class="mb-3 h-52 overflow-y-auto space-y-2 text-xs text-slate-300">
+          <p class="rounded-lg bg-slate-800 p-2.5 leading-relaxed">
+            Wilujeng sumping! Saya asisten virtual <strong>SMP Negeri 2 Cigugur</strong>. Silakan tanyakan info pendaftaran siswa baru, jalur masuk, alamat sekolah, atau kegiatan ekstrakurikuler kami.
+          </p>
+        </div>
+        <form id="chat-form" class="flex gap-2">
+          <input type="text" id="chat-input" placeholder="Tulis pertanyaan Anda..." class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs focus:border-cyan-400 focus:outline-none" required />
+          <button type="submit" class="rounded-lg bg-cyan-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-400">Kirim</button>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const toggleBtn = document.getElementById('toggle-chat');
+      const closeBtn = document.getElementById('close-chat');
+      const chatBox = document.getElementById('chat-box');
+      const chatForm = document.getElementById('chat-form');
+      const chatInput = document.getElementById('chat-input') as HTMLInputElement;
+      const messages = document.getElementById('chat-messages');
+
+      toggleBtn?.addEventListener('click', () => chatBox?.classList.toggle('hidden'));
+      closeBtn?.addEventListener('click', () => chatBox?.classList.add('hidden'));
+
+      chatForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text || !messages) return;
+
+        messages.innerHTML += `<p class="ml-8 rounded-lg bg-cyan-950/70 p-2.5 text-right text-cyan-200">${text}</p>`;
+        chatInput.value = '';
+        messages.scrollTop = messages.scrollHeight;
+
+        const loadingId = 'load-' + Date.now();
+        messages.innerHTML += `<p id="${loadingId}" class="rounded-lg bg-slate-800 p-2.5 text-slate-400 italic">Mengetik jawaban...</p>`;
+        messages.scrollTop = messages.scrollHeight;
+
+        try {
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text })
+          });
+          const data = await res.json();
+          document.getElementById(loadingId)?.remove();
+          messages.innerHTML += `<p class="mr-4 rounded-lg bg-slate-800 p-2.5 leading-relaxed">${data.reply}</p>`;
+        } catch {
+          document.getElementById(loadingId)?.remove();
+          messages.innerHTML += `<p class="rounded-lg bg-rose-950/60 p-2.5 text-rose-300">Maaf, koneksi terganggu. Silakan coba lagi.</p>`;
+        }
+        messages.scrollTop = messages.scrollHeight;
+      });
+    </script>
+  </body>
+</html>
