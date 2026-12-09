@@ -272,6 +272,15 @@ const { results: karya } = await db.prepare('SELECT * FROM karya_siswa ORDER BY 
           alert(await readError(res, 'Gagal menghapus karya.'));
         }
       });
+
+    document.getElementById('logout-btn')?.addEventListener('click', async () => {
+      await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'logout' })
+      });
+      window.location.href = '/admin/login';
+    });
     });
   </script>
 </BaseLayout>
